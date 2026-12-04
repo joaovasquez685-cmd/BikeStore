@@ -1,0 +1,61 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: bike-store-frontend:latest
+    container_name: bikestore-frontend
+    ports:
+      - "80:80"
+    volumes:
+      - /usr/share/nginx/html
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`localhost`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: bike-store-backend:latest
+    container_name: bikestore-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=${DB_HOST:-db}
+      - DB_USER=${DB_USER:-root}
+      - DB_PASSWORD=${DB_PASSWORD:-password}
+      - DB_NAME=${DB_NAME:-bikestore}
+      - JWT_SECRET=${JWT_SECRET:-changeme}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    volumes:
+      - ./backend/files:/app/files
+    restart: unless-stopped
+    depends_on:
+      - db
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.localhost`)"
+      - "traefik.http.routers.backend.entrypoints=web"
+
+  db:
+    image: mysql:8.0
+    container_name: bikestore-db
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-password}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-bikestore}
+      - MYSQL_USER=${MYSQL_USER:-appuser}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-password}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    restart: unless-stopped
+
+volumes:
+  db_data:

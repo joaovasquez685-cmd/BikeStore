@@ -1,0 +1,41 @@
+# Build stage
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY backend/package*.json ./
+RUN npm ci --only=production
+
+# Copy source
+COPY backend/ .
+
+# Production stage
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Create non-root user
+RUN adduser -D -s /bin/sh appuser
+
+# Copy dependencies
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy source
+COPY backend/ .
+
+# Create uploads directory
+RUN mkdir -p /app/files/uploads && chown -R appuser:appuser /app/files
+
+# Switch to non-root user
+USER appuser
+
+# Environment
+ENV NODE_ENV=production
+ENV PORT=3000
+
+# Expose port
+EXPOSE 3000
+
+# Start server
+CMD ["node", "app.js"]
