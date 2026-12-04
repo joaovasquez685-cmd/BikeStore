@@ -1,6 +1,19 @@
 import { Link } from "react-router-dom"
 
-export default function Logo(){
+/**
+ * Logo para header y footer.
+ * En footer usa el logo redondeado (favicon.svg).
+ * En header usa el logo negro transparente.
+ */
+export default function Logo({ variant = "header" }){
+  if (variant === "footer"){
+    return (
+      <Link to="/" className="logo logo--footer">
+        <img src="/favicon.svg" alt="Veloce" className="logo__icon" width="48" height="48" />
+        <span className="logo__text">Veloce</span>
+      </Link>
+    )
+  }
   return (
     <Link to="/" className="logo">
       <span className="logo__mark">

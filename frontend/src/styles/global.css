@@ -501,18 +501,28 @@ input[type="range"]{accent-color:var(--accent);height:6px;cursor:pointer}
 }
 
 /* ===== LOGO BLANCO (transparente) EN EL FOOTER ===== */
-.footer .logo{font-size:0!important;gap:0!important}
-.footer .logo__mark{display:none!important}
-.footer .logo::before{
-  content:"";
-  display:block;
-  height:90px;
-  width:170px;
-  background-image:url("../assets/img/logo.blanco.jpg");
-  background-repeat:no-repeat;
-  background-position:left center;
-  background-size:contain;
+/* El logo--footer usa el favicon redondeado, anula las reglas viejas */
+.footer .logo--footer{
+  font-size:1.4rem !important;
+  gap:10px !important;
+  display:flex;
+  align-items:center;
 }
+.footer .logo--footer::before{
+  display:none !important;
+}
+.footer .logo--footer .logo__icon{
+  width:48px;height:48px;border-radius:50%;
+  box-shadow:0 4px 12px rgba(255,77,0,.3);
+}
+.footer .logo--footer .logo__text{
+  font-family:var(--font-d);font-size:1.4rem;font-weight:800;
+  color:#fff;letter-spacing:-.02em;
+}
+/* Logo redondeado en footer (nuevo) */
+.logo--footer{display:flex;align-items:center;gap:10px}
+.logo--footer .logo__icon{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 12px rgba(255,77,0,.3)}
+.logo--footer .logo__text{font-family:var(--font-d);font-size:1.4rem;font-weight:800;color:#fff;letter-spacing:-.02em}
 
 /* ===== MÉTODOS DE PAGO CON IDENTIDAD DE MARCA (solo CSS) ===== */
 .footer__pay .pay-pill:nth-of-type(1){
@@ -571,3 +581,359 @@ input[type="range"]{accent-color:var(--accent);height:6px;cursor:pointer}
 .logout-btn{background:none;border:none;color:var(--ink-soft);cursor:pointer;text-decoration:underline;font-size:.82rem}
 .btn:disabled{cursor:not-allowed}
 .form-group select{width:100%}
+
+/* ===== Mobile Hamburger Menu ===== */
+@media (min-width: 768px){
+  .hamburger-btn,
+  .mobile-menu{
+    display: none !important;
+  }
+}
+
+/* Ocultar nav de escritorio en móvil */
+@media (max-width: 767px){
+  .nav{
+    display: none;
+  }
+}
+
+.hamburger-btn{
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 101;
+  transition: transform .2s;
+}
+
+@media (max-width: 767px){
+  .hamburger-btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hamburger-btn:hover{
+    transform: scale(1.08);
+  }
+
+  .hamburger-btn:focus-visible{
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+  }
+}
+
+.hamburger-icon{
+  display: block;
+  width: 24px;
+  height: 18px;
+  position: relative;
+  transition: all .3s ease;
+}
+
+.hamburger-icon::before,
+.hamburger-icon::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: all .3s ease;
+  transform-origin: center;
+}
+
+.hamburger-icon::before{
+  top: 0;
+}
+
+.hamburger-icon::after{
+  bottom: 0;
+}
+
+.hamburger-btn[aria-expanded="true"] .hamburger-icon{
+  background: transparent;
+}
+
+.hamburger-btn[aria-expanded="true"] .hamburger-icon::before{
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 24px;
+}
+
+.hamburger-btn[aria-expanded="true"] .hamburger-icon::after{
+  bottom: 50%;
+  transform: translateY(50%) rotate(-45deg);
+  width: 24px;
+}
+
+/* Mobile Menu Container */
+.mobile-menu{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99;
+  transform: translateX(-100%);
+  transition: transform .4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  pointer-events: none;
+  overflow-y: auto;
+}
+
+.mobile-menu--open{
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+@media (max-width: 767px){
+  .mobile-menu{
+    pointer-events: none;
+  }
+
+  .mobile-menu--open{
+    pointer-events: auto;
+  }
+
+  .mobile-menu--open .mobile-menu__overlay{
+    opacity: 1;
+  }
+
+  .mobile-menu__overlay{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(11, 15, 20, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 98;
+    opacity: 1;
+    transition: opacity .3s ease;
+  }
+}
+
+.mobile-menu__overlay{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(11, 15, 20, 0);
+  z-index: 98;
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+
+.mobile-menu__overlay:hover{
+  cursor: pointer;
+}
+
+.mobile-menu--open .mobile-menu__overlay{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-menu__panel{
+  position: fixed;
+  top: 72px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  z-index: 99;
+  overflow-y: auto;
+  padding: 24px 20px;
+  border-radius: 0 0 28px 28px;
+  box-shadow: var(--sh-2);
+}
+
+@media (max-width: 767px){
+  .mobile-menu__panel{
+    top: 72px;
+  }
+}
+
+.mobile-menu__list{
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 767px){
+  .mobile-menu__list{
+    gap: 18px;
+    padding: 20px;
+  }
+}
+
+.mobile-menu__link{
+  display: flex;
+  align-items: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  transition: color .2s, border-color .2s;
+}
+
+@media (max-width: 767px){
+  .mobile-menu__link{
+    font-size: 1.15rem;
+    padding: 12px 0;
+    border-bottom: none;
+  }
+
+  .mobile-menu__link:hover{
+    color: var(--accent);
+  }
+
+  .mobile-menu__link:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.mobile-menu__cart-link{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  width: fit-content;
+  margin: 16px 0;
+  transition: transform .2s;
+}
+
+@media (max-width: 767px){
+  .mobile-menu__cart-link{
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--dark);
+    color: #fff;
+    margin: 0;
+  }
+
+  .mobile-menu__cart-link:hover{
+    transform: scale(1.08);
+  }
+
+  .mobile-menu__cart-link:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}
+
+.mobile-menu__cart-link svg{
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-menu--open .mobile-menu__link{
+  animation: fadeInUp .4s ease-out;
+}
+
+.mobile-menu--open .mobile-menu__link:nth-child(1){ animation-delay: .05s; }
+.mobile-menu--open .mobile-menu__link:nth-child(2){ animation-delay: .1s; }
+.mobile-menu--open .mobile-menu__link:nth-child(3){ animation-delay: .15s; }
+.mobile-menu--open .mobile-menu__link:nth-child(4){ animation-delay: .2s; }
+
+@keyframes fadeInUp{
+  from{
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to{
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cart count mobile variant */
+#cart-count-mobile{
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--grad);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Mobile menu: SesionNav adaptaciones */
+.mobile-menu li[style]{
+  font-size: .95rem !important;
+  white-space: normal !important;
+}
+
+.mobile-menu .admin-pill{
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.mobile-menu .panel-link{
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.mobile-menu .logout-btn{
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+}
+
+/* Mobile: mejora del checkout en móvil */
+@media (max-width: 767px){
+  .checkout-form{
+    padding: 16px;
+  }
+  
+  .checkout-form h4{
+    font-size: 1rem;
+    margin: 16px 0 8px;
+  }
+  
+  .form-group{
+    margin-bottom: 12px;
+  }
+  
+  .form-group label{
+    font-size: .85rem;
+    margin-bottom: 4px;
+  }
+  
+  .form-group input,
+  .form-group select{
+    font-size: 16px; /* Evita zoom automático en iOS */
+    padding: 12px;
+  }
+}

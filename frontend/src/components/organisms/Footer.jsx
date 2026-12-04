@@ -22,7 +22,7 @@ export default function Footer({ variant = "tienda", leyenda }){
           <>
             <div className="footer__grid">
               <div className="footer__brand">
-                <Logo />
+                <Logo variant="footer" />
                 <p>Tecnología y pasión sobre dos ruedas. Proyecto formativo SENA.</p>
                 {completo && (
                   <div className="social">

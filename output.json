@@ -1,0 +1,99 @@
+{
+  "tech_stack": {
+    "backend": {
+      "runtime": "Node.js",
+      "framework": "Express.js",
+      "database": "MySQL (mysql2)",
+      "auth": "JWT (jsonwebtoken)",
+      "password_hashing": "bcryptjs",
+      "config": "dotenv",
+      "cors": "cors"
+    },
+    "frontend": {
+      "framework": "React 19",
+      "bundler": "Vite 8",
+      "routing": "React Router DOM 7"
+    }
+  },
+  "frameworks": [
+    "Express.js",
+    "React",
+    "Vite",
+    "React Router DOM"
+  ],
+  "test_framework": "none (no test framework configured)",
+  "issue_tracking": "GitHub Issues (https://github.com/joaovasquez685-cmd/BikeStore.git)",
+  "structure": {
+    "root": [
+      ".git/",
+      ".gitignore",
+      "backend/",
+      "frontend/",
+      "sql/"
+    ],
+    "backend": {
+      "config/": ["db.js"],
+      "controllers/": ["authController.js", "categoryController.js", "dashboardController.js", "productController.js", "saleController.js", "userController.js"],
+      "middlewares/": ["authMiddleware.js", "errorHandler.js", "roleMiddleware.js"],
+      "routes/": ["auth.routes.js", "categories.routes.js", "dashboard.routes.js", "products.routes.js", "sales.routes.js", "users.routes.js"],
+      "files": ["app.js", "package.json", "package-lock.json", "run.bat", "start.bat", "start-server.bat", "test.bat", ".env"]
+    },
+    "frontend": {
+      "src/": {
+        "components/": {
+          "atoms/": ["Button.jsx", "FormGroup.jsx", "Icons.jsx", "Logo.jsx", "Magnifier.jsx", "Price.jsx", "ProductImage.jsx", "Select.jsx", "Stars.jsx", "Tag.jsx", "VSelect.jsx"],
+          "molecules/": ["ProductCard.jsx", "SearchBox.jsx", "FilterField.jsx", "ColorSwatches.jsx", "SizeSelector.jsx", "QtyControl.jsx", "CartItem.jsx", "ReviewCard.jsx", "KpiCard.jsx", "Breadcrumbs.jsx", "SectionHead.jsx", "Modal.jsx", "PayPills.jsx", "NewsletterForm.jsx", "CompareBar.jsx"],
+          "organisms/": ["Header.jsx", "Footer.jsx", "Hero.jsx", "ProductGrid.jsx", "BikeFilters.jsx", "AccessoryFilters.jsx", "SubTiles.jsx", "CategoryGrid.jsx", "PromoBanner.jsx", "TrustBlock.jsx", "ProductPurchasePanel.jsx", "SpecsTable.jsx", "CartList.jsx", "CheckoutPanel.jsx", "OrderConfirmation.jsx", "AuthCard.jsx", "ServicePlans.jsx", "BookingForm.jsx", "CompareModal.jsx", "SizeGuideModal.jsx", "AdminProductsPanel.jsx", "AdminUsersPanel.jsx", "AdminAppointmentsPanel.jsx", "AdminReceiptsPanel.jsx", "ProductFormModal.jsx", "DashboardPanel.jsx"],
+          "templates/": ["MainLayout.jsx", "AdminOnly.jsx"]
+        },
+        "pages/": ["Home.jsx", "Catalog.jsx", "Accessories.jsx", "ProductDetail.jsx", "Cart.jsx", "Login.jsx", "Maintenance.jsx", "Admin.jsx", "Dashboard.jsx", "NotFound.jsx"],
+        "context/": ["AuthContext.jsx", "ProductsContext.jsx", "CartContext.jsx", "CompareContext.jsx", "UiContext.jsx"],
+        "services/": ["index.js", "http/"],
+        "hooks/": ["useAuth.js", "useCart.js", "useProducts.js", "useCompare.js", "useUi.js", "usePageMeta.js"],
+        "routes/": ["AppRouter.jsx"],
+        "data/": ["products.js", "services.js"],
+        "utils/": ["format.js", "validators.js", "shipping.js", "reviews.js", "receipts.js", "notify.js"]
+      },
+      "files": ["vite.config.js", "package.json", "package-lock.json", "index.html", ".env", ".env.example", "README.md", "AUDITORIA.md", "main.jsx"]
+    },
+    "sql/": ["database.sql"]
+  },
+  "files": [
+    ".gitignore",
+    "backend/app.js",
+    "backend/package.json",
+    "backend/package-lock.json",
+    "backend/.env",
+    "backend/config/db.js",
+    "backend/controllers/authController.js",
+    "backend/controllers/categoryController.js",
+    "backend/controllers/dashboardController.js",
+    "backend/controllers/productController.js",
+    "backend/controllers/saleController.js",
+    "backend/controllers/userController.js",
+    "backend/middlewares/authMiddleware.js",
+    "backend/middlewares/errorHandler.js",
+    "backend/middlewares/roleMiddleware.js",
+    "backend/routes/auth.routes.js",
+    "backend/routes/categories.routes.js",
+    "backend/routes/dashboard.routes.js",
+    "backend/routes/products.routes.js",
+    "backend/routes/sales.routes.js",
+    "backend/routes/users.routes.js",
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/vite.config.js",
+    "frontend/index.html",
+    "frontend/.env",
+    "frontend/.env.example",
+    "frontend/README.md",
+    "frontend/AUDITORIA.md",
+    "frontend/src/main.jsx",
+    "frontend/src/AppRouter.jsx",
+    "frontend/src/styles/global.css",
+    "frontend/src/routes/AppRouter.jsx",
+    "sql/database.sql",
+    ".git/config",
+    ".git/HEAD"
+  ]
+}

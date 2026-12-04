@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import FormGroup from "../atoms/FormGroup"
 import Button from "../atoms/Button"
 import { useCart } from "../../hooks/useCart"
+import { useCardNumber } from "../../hooks/useCardNumber"
 import { fmt } from "../../utils/format"
 import { validarPago } from "../../utils/validators"
 import { orderService } from "../../services"
@@ -14,20 +15,24 @@ export default function CheckoutPanel({ onPagado }){
   const { items, subtotal, envio, total, vaciar } = useCart()
   const { refresh } = useProducts()
   const navigate = useNavigate()
-  const [f, setF] = useState({ nombre: "", direccion: "", ciudad: "", telefono: "", titular: "", tarjeta: "", venc: "", cvv: "" })
+  const [f, setF] = useState({ nombre: "", direccion: "", ciudad: "", telefono: "", titular: "", venc: "", cvv: "" })
   const [enviando, setEnviando] = useState(false)
   const set = k => e => setF({ ...f, [k]: e.target.value })
+  
+  // Hook para formatear automáticamente el número de tarjeta con espacios
+  const { value: tarjetaFormatada, onChange: onChangeTarjeta, isValid: tarjetaValida } = useCardNumber()
 
   const pagar = async e => {
     e.preventDefault()
-    const err = validarPago({ titular: f.titular, tarjeta: f.tarjeta, vencimiento: f.venc, cvv: f.cvv })
+    // Usar la tarjeta formatada para la validación
+    const err = validarPago({ titular: f.titular, tarjeta: tarjetaFormatada, vencimiento: f.venc, cvv: f.cvv })
     if (err) return avisar(err)
     setEnviando(true)
     try {
       const pedido = await orderService.create({
         items,
         direccion: { nombre: f.nombre, direccion: f.direccion, ciudad: f.ciudad, telefono: f.telefono },
-        pago: { tarjeta: f.tarjeta },
+        pago: { tarjeta: tarjetaFormatada.replace(/\s/g, "") }, // Enviar sin espacios
       })
       vaciar()
       await refresh()          // el stock cambió: se vuelve a leer el catálogo
@@ -52,10 +57,22 @@ export default function CheckoutPanel({ onPagado }){
         <FormGroup label="Teléfono" id="env-telefono" type="tel" value={f.telefono} onChange={set("telefono")} required />
         <h4 style={{ margin: "20px 0 12px" }}>💳 Pago simulado</h4>
         <FormGroup label="Titular de la tarjeta" id="pago-titular" value={f.titular} onChange={set("titular")} required autoComplete="cc-name" />
-        <FormGroup label="Número de tarjeta (16 dígitos)" id="pago-tarjeta" maxLength={19} placeholder="1234 5678 9012 3456" value={f.tarjeta} onChange={set("tarjeta")} required inputMode="numeric" autoComplete="cc-number" />
+        <FormGroup 
+          label="Número de tarjeta (16 dígitos)" 
+          id="pago-tarjeta" 
+          maxLength={19} 
+          placeholder="1234 5678 9012 3456" 
+          value={tarjetaFormatada} 
+          onChange={onChangeTarjeta} 
+          required 
+          inputMode="numeric" 
+          autoComplete="cc-number"
+          pattern="^(\d{4} {0,1}){3}\d{4}$"
+          title="Formato: 1234 5678 9012 3456"
+        />
         <FormGroup label="Vencimiento (MM/AA)" id="pago-venc" placeholder="12/28" maxLength={5} value={f.venc} onChange={set("venc")} required autoComplete="cc-exp" />
         <FormGroup label="CVV" id="pago-cvv" maxLength={4} placeholder="123" value={f.cvv} onChange={set("cvv")} required inputMode="numeric" autoComplete="off" />
-        <Button type="submit" size="lg" disabled={enviando || !items.length} style={{ width: "100%", marginTop: 16 }}>
+        <Button type="submit" size="lg" disabled={enviando || !items.length || !tarjetaValida} style={{ width: "100%", marginTop: 16 }}>
           {enviando ? "Procesando…" : "Pagar y Confirmar Pedido"}
         </Button>
       </form>
