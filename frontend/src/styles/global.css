@@ -39,11 +39,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 /* ===== Header glass ===== */
 .header{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
 .header__inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
-.logo__mark{width:48px;height:48px;display:block;object-fit:contain}
-.logo--footer .logo__mark{width:44px;height:44px;border-radius:12px;background:#fff;padding:6px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--font-d);font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
+.logo__mark{width:64px;height:64px;display:block;object-fit:contain}
+.logo--footer .logo__mark{width:56px;height:56px;border-radius:12px;background:#fff;padding:6px}
 .logo--header .logo__mark{padding:0}
-.logo--footer .logo__text{color:#fff}
+.logo--footer .logo__text{color:#fff;font-size:1.1rem}
 .nav__list{display:flex;align-items:center;gap:28px;list-style:none}
 .nav__link{position:relative;font-weight:500;font-size:.95rem;color:var(--ink-soft);transition:color .2s}
 .nav__link:hover,.nav__link[aria-current]{color:var(--ink)}
@@ -398,9 +398,9 @@ input[type="range"]{accent-color:var(--accent);height:6px;cursor:pointer}
 
 @media (max-width: 640px){
   .header__inner { height: 64px; gap: 10px; }
-  .logo { font-size: 1.15rem; gap: 8px; }
-  .logo__mark { width: 44px; height: 44px; padding: 0; }
-  .logo--footer .logo__mark { width: 38px; height: 38px; border-radius: 10px; padding: 4px; }
+  .logo { font-size: 1.35rem; gap: 10px; }
+  .logo__mark { width: 48px; height: 48px; padding: 0; }
+  .logo--footer .logo__mark { width: 44px; height: 44px; border-radius: 10px; padding: 4px; }
   .nav__list { gap: 14px; }
   .nav__link { font-size: .85rem; }
   .cart-icon { width: 40px; height: 40px; }
