@@ -13,7 +13,6 @@ services:
       - "5173:5173"
     volumes:
       - ./frontend:/app:cached
-      - /app/dist
     environment:
       - NODE_ENV=development
       - VITE_API_URL=http://localhost:3000
