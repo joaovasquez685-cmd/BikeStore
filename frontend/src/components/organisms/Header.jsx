@@ -11,13 +11,20 @@ const ENLACES = [
   { to: "/accesorios", texto: "Accesorios" },
 ]
 
-function SesionNav({ isMobile = false }){
+function SesionNav({ isMobile = false, onClose }){
   const { user, isAdmin, logout } = useAuth()
   const Container = isMobile ? "div" : "li"
   const LinkComp = isMobile ? "div" : "div"
+  const handleLoginClick = () => {
+    if (onClose) onClose()
+  }
+  const handleLogout = () => {
+    if (onClose) onClose()
+    logout()
+  }
   if (!user) return (
     <Container className={isMobile ? "mobile-menu__session" : ""}>
-      <Link to="/login" className={isMobile ? "mobile-menu__session__span" : "nav__link"}>Ingresar</Link>
+      <Link to="/login" className={isMobile ? "mobile-menu__session__span" : "nav__link"} onClick={handleLoginClick}>Ingresar</Link>
     </Container>
   )
   return (
@@ -26,8 +33,8 @@ function SesionNav({ isMobile = false }){
         👤 {user.nombre.split(" ")[0]}
         {isAdmin && <span className="admin-pill">ADMIN</span>}
       </span>
-      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "nav__link"}>Panel</Link>}
-      <button type="button" className={isMobile ? "mobile-menu__session__logout" : "logout-btn"} onClick={logout}>Salir</button>
+      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "nav__link"} onClick={handleLoginClick}>Panel</Link>}
+      <button type="button" className={isMobile ? "mobile-menu__session__logout" : "logout-btn"} onClick={handleLogout}>Salir</button>
     </Container>
   )
 }
@@ -101,19 +108,9 @@ function MobileMenu({ isOpen, onClose, count }) {
               </NavLink>
             </li>
           ))}
+          {/* Icono del carrito movido fuera de la lista */}
           <li>
-            <NavLink
-              to="/carrito"
-              className="mobile-menu__cart-link"
-              onClick={handleNav}
-              aria-label="Ver carrito"
-            >
-              <CartIcon />
-              <span className="cart-count" id="cart-count-mobile">{count}</span>
-            </NavLink>
-          </li>
-          <li>
-            <SesionNav isMobile />
+            <SesionNav isMobile onClose={onClose} />
           </li>
         </ul>
       </nav>
@@ -173,6 +170,11 @@ export default function Header(){
         >
           <span className="hamburger-icon" aria-hidden="true"></span>
         </button>
+
+        {/* Icono del carrito en header móvil (fuera del menú) */}
+        <NavLink to="/carrito" className="cart-icon-mobile" aria-label="Ver carrito">
+          <CartIcon /><span className="cart-count" id="cart-count-mobile">{count}</span>
+        </NavLink>
 
         {/* Menú móvil */}
         <MobileMenu

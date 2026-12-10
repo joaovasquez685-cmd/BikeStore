@@ -14,13 +14,15 @@ export default function MainLayout(){
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
-    <>
+    <div className="main-layout" style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
       <Header />
-      <main><Outlet /></main>
+      <main style={{ flex: 1 }}>
+        <Outlet />
+      </main>
       <Footer variant={FOOTER_POR_RUTA[pathname] || "tienda"} leyenda={LEYENDA_ADMIN[pathname]} />
       <CompareBar />
       <CompareModal />
       <SizeGuideModal />
-    </>
+    </div>
   )
 }
