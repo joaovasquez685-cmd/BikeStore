@@ -9,8 +9,6 @@ services:
     container_name: bikestore-frontend
     ports:
       - "80:80"
-    volumes:
-      - /usr/share/nginx/html
     restart: unless-stopped
     labels:
       - "traefik.enable=true"

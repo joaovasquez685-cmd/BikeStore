@@ -11,29 +11,37 @@ const ENLACES = [
   { to: "/accesorios", texto: "Accesorios" },
 ]
 
-function SesionNav(){
+function SesionNav({ isMobile = false }){
   const { user, isAdmin, logout } = useAuth()
-  const liStyle = { display: "flex", alignItems: "center", gap: 10, fontSize: ".88rem", whiteSpace: "nowrap" }
-  if (!user) return <li style={liStyle}><Link to="/login" style={{ fontWeight: 600, color: "var(--accent)" }}>Ingresar</Link></li>
+  const Container = isMobile ? "div" : "li"
+  const LinkComp = isMobile ? "div" : "div"
+  if (!user) return (
+    <Container className={isMobile ? "mobile-menu__session" : ""}>
+      <Link to="/login" className={isMobile ? "mobile-menu__session__span" : "nav__link"}>Ingresar</Link>
+    </Container>
+  )
   return (
-    <li style={liStyle}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontWeight: 600, color: "var(--ink)" }}>
+    <Container className={isMobile ? "mobile-menu__session" : ""}>
+      <span className={isMobile ? "mobile-menu__session__span" : ""}>
         👤 {user.nombre.split(" ")[0]}
         {isAdmin && <span className="admin-pill">ADMIN</span>}
       </span>
-      {isAdmin && <Link to="/admin" className="panel-link">Panel</Link>}
-      <button type="button" className="logout-btn" onClick={logout}>Salir</button>
-    </li>
+      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "nav__link"}>Panel</Link>}
+      <button type="button" className={isMobile ? "mobile-menu__session__logout" : "logout-btn"} onClick={logout}>Salir</button>
+    </Container>
   )
 }
 
 function MobileMenu({ isOpen, onClose, count }) {
   const menuRef = useRef(null)
 
-  // Cerrar menú al hacer click fuera
+  // Cerrar menú al hacer click fuera (solo en overlay, no en el panel)
   useEffect(() => {
     function handleClickOutside(event) {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
+      if (!isOpen) return
+      // Solo cerrar si el click está en el overlay (fuera del panel)
+      const overlay = menuRef.current?.querySelector('.mobile-menu__overlay')
+      if (overlay && overlay.contains(event.target)) {
         onClose()
       }
     }
@@ -72,6 +80,7 @@ function MobileMenu({ isOpen, onClose, count }) {
   return (
     <div
       ref={menuRef}
+      id="mobile-menu"
       className={`mobile-menu ${isOpen ? 'mobile-menu--open' : ''}`}
       role="menu"
       aria-label="Menú de navegación móvil"
@@ -104,7 +113,7 @@ function MobileMenu({ isOpen, onClose, count }) {
             </NavLink>
           </li>
           <li>
-            <SesionNav />
+            <SesionNav isMobile />
           </li>
         </ul>
       </nav>
@@ -115,6 +124,15 @@ function MobileMenu({ isOpen, onClose, count }) {
 export default function Header(){
   const { count } = useCart()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // Bloquear scroll del body cuando menú móvil está abierto
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.classList.add('mobile-menu-open');
+    } else {
+      document.body.classList.remove('mobile-menu-open');
+    }
+  }, [menuOpen]);
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen)

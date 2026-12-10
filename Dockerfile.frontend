@@ -1,11 +1,11 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:20 AS builder
 
 WORKDIR /app
 
 # Copy package files
 COPY frontend/package*.json ./
-RUN npm ci --omit=false && npm install -D vite @vitejs/plugin-react
+RUN npm ci
 
 # Copy source and build
 COPY frontend/ .

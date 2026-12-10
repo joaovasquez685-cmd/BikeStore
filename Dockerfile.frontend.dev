@@ -1,0 +1,30 @@
+# Frontend development Dockerfile with hot-reload
+# Multi-stage build for better caching
+
+# Build stage
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Install dependencies first for better caching
+COPY frontend/package*.json ./
+RUN npm ci --omit=false
+
+# Development stage
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy node_modules from builder stage (they're already installed)
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy source files
+COPY frontend/ ./
+
+# Expose port for Vite dev server
+EXPOSE 5173
+
+# Start dev server with hot-reload
+# --host 0.0.0.0 permite conexiones desde fuera del contenedor
+# CHOKIDAR_USEPOLLING=true es necesario en Docker Desktop para Windows
+CMD ["sh", "-c", "npm run dev -- --host 0.0.0.0 --port 5173"]
