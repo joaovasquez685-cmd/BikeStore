@@ -159,22 +159,25 @@ export default function Header(){
           </ul>
         </nav>
 
-        {/* Botón hamburguesa móvil */}
-        <button
-          className="hamburger-btn"
-          onClick={toggleMenu}
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          type="button"
-        >
-          <span className="hamburger-icon" aria-hidden="true"></span>
-        </button>
+        {/* Acciones móviles: carrito y hamburguesa juntos a la derecha */}
+        <div className="header__mobile-actions">
+          {/* Icono del carrito en header móvil (fuera del menú) */}
+          <NavLink to="/carrito" className="cart-icon-mobile" aria-label="Ver carrito">
+            <CartIcon /><span className="cart-count" id="cart-count-mobile">{count}</span>
+          </NavLink>
 
-        {/* Icono del carrito en header móvil (fuera del menú) */}
-        <NavLink to="/carrito" className="cart-icon-mobile" aria-label="Ver carrito">
-          <CartIcon /><span className="cart-count" id="cart-count-mobile">{count}</span>
-        </NavLink>
+          {/* Botón hamburguesa móvil */}
+          <button
+            className="hamburger-btn"
+            onClick={toggleMenu}
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            type="button"
+          >
+            <span className="hamburger-icon" aria-hidden="true"></span>
+          </button>
+        </div>
 
         {/* Menú móvil */}
         <MobileMenu
