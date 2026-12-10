@@ -261,6 +261,95 @@ small{display:block;margin-top:6px;font-size:.8rem;color:var(--ink-soft)}
 
 /* ===== Footer ===== */
 .footer{background:var(--darker);color:#A7B0BC;margin-top:72px;padding:64px 0 0}
+
+/* Cart icon in mobile header (outside mobile menu, next to hamburger) */
+.cart-icon-mobile{
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.cart-icon-mobile svg{
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 767px){
+  .cart-icon-mobile{
+    display: flex;
+  }
+
+  .cart-icon-mobile .cart-count{
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--grad);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px #fff;
+  }
+}
+
+/* Footer mobile styles - ensure visibility and proper spacing */
+@media (max-width: 767px){
+  .footer{
+    padding: 48px 20px 24px;
+    margin-top: 0;
+  }
+
+  .footer__grid{
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .footer__brand p{
+    max-width: none;
+    font-size: .9rem;
+  }
+
+  .social{
+    justify-content: center;
+  }
+
+  .social a{
+    width: 36px;
+    height: 36px;
+  }
+
+  .newsletter{
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .newsletter input{
+    flex: unset;
+    width: 100%;
+  }
+
+  .footer__pay{
+    justify-content: center;
+  }
+
+  .footer__bottom{
+    padding: 16px 20px;
+    margin-top: 20px;
+    font-size: .78rem;
+  }
+}
 .footer__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:40px}
 .footer h3{color:#fff;font-size:.95rem;margin-bottom:16px}
 .footer ul{list-style:none;display:grid;gap:10px}
