@@ -623,6 +623,9 @@
   .panel-link{display:inline-flex;align-items:center;padding:7px 15px;border:1.5px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700;font-size:.82rem;transition:all .2s}
   .panel-link:hover{background:var(--accent);color:#fff}
   .logout-btn{background:none;border:none;color:var(--ink);cursor:pointer;text-decoration:underline;font-size:.82rem;font-weight:600}
+  .session-info{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--ink)}
+  .session-separator{color:var(--line);font-weight:300;margin:0 8px;user-select:none}
+  .nav__list{list-style:none;display:flex;align-items:center;gap:20px}
   .btn:disabled{cursor:not-allowed}
   .form-group select{width:100%}
   
