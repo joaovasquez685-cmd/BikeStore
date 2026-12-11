@@ -57,9 +57,11 @@ docker-compose -f docker-compose.dev.yml down
 ### Backend
 ```bash
 cd backend
-npm install
-npm run dev
+npm install  # Sólo la primera vez
+npm run dev  # Usa node --watch (no requiere nodemon)
 ```
+
+> **Nota:** El script `dev` utiliza `node --watch` (disponible desde Node.js 18.7), por lo que no necesitas instalar nodemon manualmente en Windows.
 
 ### Frontend
 ```bash
