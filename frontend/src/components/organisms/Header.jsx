@@ -29,7 +29,7 @@ function SesionNav({ isMobile = false, onClose }){
   )
   return (
     <Container className={isMobile ? "mobile-menu__session mobile-menu__session--vertical" : "session-desktop"}>
-      {/* En móvil: estructura vertical con usuario arriba y acciones abajo */}
+      {/* En móvil: tarjeta con usuario a la izquierda y acciones a la derecha */}
       {isMobile ? (
         <>
           <div className="mobile-menu__session__user">
