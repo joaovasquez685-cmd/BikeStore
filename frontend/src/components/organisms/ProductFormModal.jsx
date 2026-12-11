@@ -1,13 +1,17 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 import Modal from "../molecules/Modal"
 import FormGroup from "../atoms/FormGroup"
 import Select from "../atoms/Select"
 import Button from "../atoms/Button"
 import { CAT_NOMBRES } from "../../utils/format"
 import { avisar } from "../../utils/notify"
+import { productService } from "../../services/http"
 
 const BADGES = ["", "Más Vendida", "Novedad", "Oferta", "Últimas unidades"]
 const FRENOS = ["Disco hidráulico", "Disco mecánico", "V-Brake", "U-Brake", "Zapata"]
+
+// Para el preview en modo demo
+const PLACEHOLDER = `placeholder.svg`
 
 function inicial(p){
   const sp = p?.specs || {}
@@ -20,10 +24,85 @@ function inicial(p){
   }
 }
 
+/** Comprueba si una cadena es una URL completa de imagen */
+function esUrlImagen(url) {
+  return url && (url.startsWith('http://') || url.startsWith('https://'))
+}
+
+/** Comprueba si es una URL de uploads del backend */
+function esUrlUploads(url) {
+  return url && url.startsWith('/uploads/')
+}
+
 /** Alta (RF-17) y edición (RF-18) de producto. Devuelve el objeto a persistir mediante onSave(datos). */
 export default function ProductFormModal({ producto, onClose, onSave }){
   const [f, setF] = useState(() => inicial(producto))
+  const [subiendo, setSubiendo] = useState(false)
+  const fileInputRef = useRef(null)
+  const previewUrl = useRef(null)
+
   const set = k => e => setF({ ...f, [k]: e.target.value })
+
+  // Manejo de preview y subida de imagen
+  const manejarArchivo = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    // Validaciones
+    const tipoValido = file.type.startsWith('image/')
+    const tamanoValido = file.size <= 5 * 1024 * 1024 // 5 MB
+
+    if (!tipoValido) {
+      avisar("⚠️ El archivo debe ser una imagen (jpeg, png, webp, gif, svg).")
+      e.target.value = ''
+      return
+    }
+    if (!tamanoValido) {
+      avisar("⚠️ El archivo debe ser menor a 5 MB.")
+      e.target.value = ''
+      return
+    }
+
+    // Modo demo (VITE_USE_API=false): usar preview local
+    const usarApi = import.meta.env.VITE_USE_API === "true"
+
+    if (!usarApi) {
+      // Modo demo: generar preview con ObjectURL y guardar como dataURL si es pequeño
+      const url = URL.createObjectURL(file)
+      previewUrl.current = url
+      setF({ ...f, imagen: url })
+      return
+    }
+
+    // Modo API: subir al backend
+    setSubiendo(true)
+    try {
+      const url = await productService.subirImagen(file)
+      setF({ ...f, imagen: url })
+    } catch (e) {
+      avisar(`⚠️ Error al subir la imagen: ${e.message}`)
+    } finally {
+      setSubiendo(false)
+    }
+  }
+
+  // Obtener URL de preview para mostrar
+  const getPreviewUrl = () => {
+    if (!f.imagen) return null
+
+    // Si es una URL de uploads, necesitamos anteponer la base de la API
+    if (esUrlUploads(f.imagen)) {
+      return `${import.meta.env.VITE_API_URL}${f.imagen}`
+    }
+
+    // Si es una URL pública completa, usarla directamente
+    if (esUrlImagen(f.imagen)) {
+      return f.imagen
+    }
+
+    // Es un nombre de archivo local (placeholder.svg o dataURL)
+    return f.imagen
+  }
 
   const guardar = async e => {
     e.preventDefault()
@@ -62,6 +141,17 @@ export default function ProductFormModal({ producto, onClose, onSave }){
   }
 
   const full = { gridColumn: "1/-1" }
+
+  // Estilos para el preview
+  const previewStyle = {
+    maxWidth: '120px',
+    maxHeight: '120px',
+    objectFit: 'cover',
+    borderRadius: '8px',
+    background: '#EDEFF2',
+    marginLeft: '12px'
+  }
+
   return (
     <Modal titulo={producto ? "Editar producto (RF-18)" : "Registrar producto (RF-17)"} onClose={onClose}>
       <form onSubmit={guardar}>
@@ -73,6 +163,29 @@ export default function ProductFormModal({ producto, onClose, onSave }){
           <FormGroup label="Stock total *" id="pf-stock" type="number" min="0" max="100000" step="1" required value={f.stock} onChange={set("stock")} />
           <FormGroup label="Badge" id="pf-badge"><Select id="pf-badge" value={f.badge} onChange={set("badge")} options={BADGES.map(b => ({ value: b, label: b || "(ninguno)" }))} /></FormGroup>
           <FormGroup style={full} label="URL o ruta de imagen" id="pf-imagen" placeholder="https://..." value={f.imagen} onChange={set("imagen")} />
+          <FormGroup style={full} label="Subir imagen desde tu equipo">
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef}
+              onChange={manejarArchivo}
+              disabled={subiendo}
+              style={{ width: '100%', padding: '8px' }}
+            />
+            {subiendo && <span style={{ color: '#666', fontSize: '0.9em' }}>Subiendo...</span>}
+          </FormGroup>
+          {f.imagen && !esUrlImagen(f.imagen) && !esUrlUploads(f.imagen) && (
+            <div style={{ gridColumn: full.gridColumn, textAlign: 'center' }}>
+              <img
+                src={getPreviewUrl()}
+                alt="Preview"
+                style={previewStyle}
+                onLoad={(e) => {
+                  previewUrl.current = e.target.src
+                }}
+              />
+            </div>
+          )}
           <FormGroup style={full} label="Descripción" id="pf-desc" value={f.descripcion} onChange={set("descripcion")} />
           <FormGroup style={full} label="Tallas (separadas por coma)" id="pf-tallas" value={f.tallas} onChange={set("tallas")} />
           <FormGroup label="Color 1 (nombre)" id="pf-c1n" value={f.c1n} onChange={set("c1n")} />
@@ -98,7 +211,9 @@ export default function ProductFormModal({ producto, onClose, onSave }){
           <FormGroup label="Rueda" id="pf-rueda" value={f.rueda} onChange={set("rueda")} />
           <FormGroup label="Peso" id="pf-peso" value={f.peso} onChange={set("peso")} />
         </div>
-        <Button type="submit" style={{ width: "100%", marginTop: 14 }}>💾 Guardar producto</Button>
+        <Button type="submit" style={{ width: "100%", marginTop: 14 }} disabled={subiendo}>
+          {subiendo ? "⏳ Guardando..." : "💾 Guardar producto"}
+        </Button>
       </form>
     </Modal>
   )

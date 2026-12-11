@@ -48,7 +48,7 @@
  * Un normalizador convierte automaticamente cuando es necesario.
  * ===========================================
  */
-import { http, tokenStore } from "./httpClient"
+import { http, tokenStore, subirImagenProducto } from "./httpClient"
 import { cartService as cartLocal } from "../local/cartService"
 
 const SESSION_KEY = "veloce_session"
@@ -80,6 +80,7 @@ export const productService = {
     return http.put("/productos/" + encodeURIComponent(id), { activo })
   },
   descontarStock: async () => {}, // lo hace el servidor al crear el pedido
+  subirImagen: (file) => subirImagenProducto(file),
 }
 
 export const authService = {

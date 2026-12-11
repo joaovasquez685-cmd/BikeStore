@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
@@ -21,6 +22,11 @@ app.use(cors({
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// ============================================
+// SERVIR ARCHIVOS ESTÁTICOS DE UPLOADS
+// ============================================
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Logging en desarrollo
 if (process.env.NODE_ENV === 'development') {
