@@ -3,10 +3,15 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 // ============================================
-// REGISTRO DE USUARIO
+// VALIDACIONES COMPARTIDAS DE REGISTRO
+// (USUARIOS: nombre VARCHAR(100), correo VARCHAR(100), clave_hash VARCHAR(255))
 // ============================================
-exports.register = async (req, res) => {
-  const { nombre, correo, clave } = req.body;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validarCamposRegistro(req, res) {
+  const nombre = typeof req.body.nombre === 'string' ? req.body.nombre.trim() : '';
+  const correo = typeof req.body.correo === 'string' ? req.body.correo.trim() : '';
+  const clave = req.body.clave;
 
   if (!nombre || !correo || !clave) {
     return res.status(400).json({
@@ -14,6 +19,52 @@ exports.register = async (req, res) => {
       message: 'Por favor complete todos los campos obligatorios.'
     });
   }
+
+  if (nombre.length > 100) {
+    return res.status(400).json({
+      success: false,
+      message: 'El nombre no puede superar los 100 caracteres.'
+    });
+  }
+
+  if (correo.length > 100) {
+    return res.status(400).json({
+      success: false,
+      message: 'El correo electrónico no puede superar los 100 caracteres.'
+    });
+  }
+
+  if (!EMAIL_REGEX.test(correo)) {
+    return res.status(400).json({
+      success: false,
+      message: 'El formato del correo electrónico no es válido.'
+    });
+  }
+
+  if (typeof clave !== 'string' || clave.length < 6) {
+    return res.status(400).json({
+      success: false,
+      message: 'La clave debe tener al menos 6 caracteres.'
+    });
+  }
+
+  if (clave.length > 72) {
+    return res.status(400).json({
+      success: false,
+      message: 'La clave no puede superar los 72 caracteres.'
+    });
+  }
+
+  return { nombre, correo, clave };
+}
+
+// ============================================
+// REGISTRO DE USUARIO
+// ============================================
+exports.register = async (req, res) => {
+  const campos = validarCamposRegistro(req, res);
+  if (!campos) return;
+  const { nombre, correo, clave } = campos;
 
   try {
     // Verificar si el correo ya existe
@@ -76,7 +127,6 @@ exports.register = async (req, res) => {
 // REGISTRO DE ADMINISTRADOR (requiere clave secreta)
 // ============================================
 exports.registerAdmin = async (req, res) => {
-  const { nombre, correo, clave } = req.body;
   const secretKey = req.headers['x-secret-key'] || req.body.secretKey;
 
   // Validar que la clave secreta coincida con JWT_SECRET
@@ -87,12 +137,9 @@ exports.registerAdmin = async (req, res) => {
     });
   }
 
-  if (!nombre || !correo || !clave) {
-    return res.status(400).json({
-      success: false,
-      message: 'Por favor complete todos los campos obligatorios.'
-    });
-  }
+  const campos = validarCamposRegistro(req, res);
+  if (!campos) return;
+  const { nombre, correo, clave } = campos;
 
   try {
     // Verificar si el correo ya existe
