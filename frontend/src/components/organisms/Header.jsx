@@ -33,7 +33,7 @@ function SesionNav({ isMobile = false, onClose }){
         👤 {user.nombre.split(" ")[0]}
         {isAdmin && <span className="admin-pill">ADMIN</span>}
       </span>
-      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "nav__link"} onClick={handleLoginClick}>Panel</Link>}
+      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "panel-link"} onClick={handleLoginClick}>Panel</Link>}
       <button type="button" className={isMobile ? "mobile-menu__session__logout" : "logout-btn"} onClick={handleLogout}>Salir</button>
     </Container>
   )
