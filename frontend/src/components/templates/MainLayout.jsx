@@ -6,7 +6,7 @@ import CompareBar from "../molecules/CompareBar"
 import CompareModal from "../organisms/CompareModal"
 import SizeGuideModal from "../organisms/SizeGuideModal"
 
-const FOOTER_POR_RUTA = { "/": "completo", "/carrito": "carrito", "/login": "minimo", "/admin": "minimo", "/dashboard": "minimo" }
+const FOOTER_POR_RUTA = { "/": "completo", "/carrito": "carrito", "/login": "completo", "/admin": "minimo", "/dashboard": "minimo" }
 const LEYENDA_ADMIN = { "/admin": "Panel administrativo · Acceso por rol", "/dashboard": "Informes gerenciales · Solo administradores" }
 
 /** Plantilla común: header + contenido de la ruta + footer + barras/modales globales. */
