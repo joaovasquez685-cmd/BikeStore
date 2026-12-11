@@ -11,13 +11,30 @@ exports.getAllUsers = async (req, res) => {
     const params = [];
 
     if (rol) {
+      if (rol !== 'admin' && rol !== 'cliente') {
+        return res.status(400).json({
+          success: false,
+          message: 'El parámetro "rol" no es válido. Valores permitidos: "admin" o "cliente".'
+        });
+      }
       whereClause += ' AND rol = ?';
       params.push(rol);
     }
 
     if (activo !== undefined) {
+      let activoValido;
+      if (activo === 'true' || activo === '1') {
+        activoValido = true;
+      } else if (activo === 'false' || activo === '0') {
+        activoValido = false;
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: 'El parámetro "activo" no es válido. Valores permitidos: "true"/"1" o "false"/"0".'
+        });
+      }
       whereClause += ' AND activo = ?';
-      params.push(activo === 'true');
+      params.push(activoValido);
     }
 
     if (busqueda) {
