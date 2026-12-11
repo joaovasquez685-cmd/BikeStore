@@ -27,7 +27,15 @@ exports.verifyToken = function verifyToken(req, res, next) {
   }
 };
 
+// El JWT se firma con rol 'admin' (valor canonico en la BD, ver helpers/seed.js y
+// authController), pero varias rutas piden requireRole('administrador'). Sin esta
+// normalizacion, ['administrador'].includes('admin') es false y TODOS los endpoints
+// admin responden 403. Ambos nombres se tratan como equivalentes.
+const normalizarRol = rol => (rol === 'administrador' ? 'admin' : rol);
+
 exports.requireRole = function requireRole(...allowedRoles) {
+  const requeridos = allowedRoles.map(normalizarRol);
+
   return function(req, res, next) {
     if (!req.user) {
       return res.status(401).json({
@@ -36,7 +44,7 @@ exports.requireRole = function requireRole(...allowedRoles) {
       });
     }
 
-    if (!allowedRoles.includes(req.user.rol)) {
+    if (!requeridos.includes(normalizarRol(req.user.rol))) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permisos para acceder a este recurso'

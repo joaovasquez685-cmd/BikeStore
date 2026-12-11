@@ -14,7 +14,7 @@ export default function AdminUsersPanel(){
   const accion = async fn => { try { await fn(); await cargar() } catch (e) { avisar(e.message) } }
 
   const cambiarRol = u => accion(async () => {
-    const rol = u.rol === "administrador" ? "cliente" : "administrador"
+    const rol = u.rol === "admin" ? "cliente" : "admin"
     await setRol(u.id, rol); avisar(`✅ Ahora ${u.nombre} tiene rol: ${rol}.`)
   })
   const alternar = u => accion(async () => {
@@ -35,10 +35,10 @@ export default function AdminUsersPanel(){
             {lista.length ? lista.map(u => (
               <tr key={u.id}>
                 <td><strong>{u.nombre}</strong></td><td>{u.email}</td>
-                <td>{u.rol === "administrador" ? <Tag tone="on">Administrador</Tag> : <Tag>Cliente</Tag>}</td>
+                <td>{u.rol === "admin" ? <Tag tone="on">Administrador</Tag> : <Tag>Cliente</Tag>}</td>
                 <td>{u.activo ? <Tag tone="on">Activa</Tag> : <Tag tone="off">Desactivada</Tag>}</td>
                 <td><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  <button type="button" className="mini-btn" onClick={() => cambiarRol(u)}>{u.rol === "administrador" ? "⬇️ Hacer cliente" : "⬆️ Hacer admin"}</button>
+                  <button type="button" className="mini-btn" onClick={() => cambiarRol(u)}>{u.rol === "admin" ? "⬇️ Hacer cliente" : "⬆️ Hacer admin"}</button>
                   <button type="button" className="mini-btn" onClick={() => alternar(u)}>{u.activo ? "🚫 Desactivar" : "✅ Activar"}</button>
                 </div></td>
               </tr>
