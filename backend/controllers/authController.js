@@ -73,6 +73,85 @@ exports.register = async (req, res) => {
 };
 
 // ============================================
+// REGISTRO DE ADMINISTRADOR (requiere clave secreta)
+// ============================================
+exports.registerAdmin = async (req, res) => {
+  const { nombre, correo, clave } = req.body;
+  const secretKey = req.headers['x-secret-key'] || req.body.secretKey;
+
+  // Validar que la clave secreta coincida con JWT_SECRET
+  if (!secretKey || secretKey !== process.env.JWT_SECRET) {
+    return res.status(403).json({
+      success: false,
+      message: 'No autorizado. La clave secreta proporcionada es incorrecta.'
+    });
+  }
+
+  if (!nombre || !correo || !clave) {
+    return res.status(400).json({
+      success: false,
+      message: 'Por favor complete todos los campos obligatorios.'
+    });
+  }
+
+  try {
+    // Verificar si el correo ya existe
+    const [exist] = await pool.query(
+      'SELECT id_usuario FROM USUARIOS WHERE correo = ?',
+      [correo]
+    );
+    if (exist.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'El correo electrónico ya se encuentra registrado.'
+      });
+    }
+
+    // Encriptar clave con bcrypt
+    const saltRounds = 10;
+    const clave_hash = await bcrypt.hash(clave, saltRounds);
+
+    // Insertar usuario con rol 'admin'
+    const [result] = await pool.query(
+      'INSERT INTO USUARIOS (nombre, correo, clave_hash, rol) VALUES (?, ?, ?, \'admin\')',
+      [nombre, correo, clave_hash]
+    );
+
+    // Generar token JWT con rol 'admin'
+    const token = jwt.sign(
+      {
+        id_usuario: result.insertId,
+        nombre,
+        correo,
+        rol: 'admin'
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    res.status(201).json({
+      success: true,
+      message: 'Administrador registrado exitosamente.',
+      data: {
+        usuario: {
+          id_usuario: result.insertId,
+          nombre,
+          correo,
+          rol: 'admin'
+        },
+        token
+      }
+    });
+  } catch (error) {
+    console.error('Error en registerAdmin:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error interno del servidor al registrar administrador.'
+    });
+  }
+};
+
+// ============================================
 // LOGIN DE USUARIO
 // ============================================
 exports.login = async (req, res) => {

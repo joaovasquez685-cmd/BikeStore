@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
+const { checkAndCreateAdmin } = require('./helpers/seed');
 
 dotenv.config();
 
@@ -73,6 +74,11 @@ app.use('/api/pedidos', orderRoutes);
 // ============================================
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+// ============================================
+// SEED (crea admin por defecto si no existe)
+// ============================================
+checkAndCreateAdmin();
 
 // ============================================
 // INICIAR SERVIDOR
