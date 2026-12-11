@@ -6,9 +6,9 @@ export const tokenStore = {
   set: t => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY)),
 }
 
-/** Cliente fetch único: agrega JWT, serializa JSON y normaliza errores en `Error(message)`. */
-async function request(method, path, body){
-  const headers = { "Content-Type": "application/json" }
+/** Cliente fetch unico: agrega JWT, serializa JSON y normaliza errores en Error(message). */
+async function request(method, path, body, extraHeaders = {}){
+  const headers = { "Content-Type": "application/json", ...extraHeaders }
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
   let res
@@ -26,9 +26,9 @@ async function request(method, path, body){
 }
 
 export const http = {
-  get: p => request("GET", p),
-  post: (p, b) => request("POST", p, b),
-  put: (p, b) => request("PUT", p, b),
-  patch: (p, b) => request("PATCH", p, b),
-  delete: p => request("DELETE", p),
+  get: (p, h) => request("GET", p, undefined, h),
+  post: (p, b, h) => request("POST", p, b, h),
+  put: (p, b, h) => request("PUT", p, b, h),
+  patch: (p, b, h) => request("PATCH", p, b, h),
+  delete: (p, h) => request("DELETE", p, undefined, h),
 }
