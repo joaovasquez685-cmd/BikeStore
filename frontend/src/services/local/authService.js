@@ -14,8 +14,31 @@ async function hashPass(texto){
   return "fb-" + h.toString(16)
 }
 
-const users = () => leer(KEYS.users, [])
-const sesion = () => leer(KEYS.session, null)
+function migrarRolAdministradorADmin(){
+  const lista = leer(KEYS.users, [])
+  if (lista.length === 0) return
+  let modificado = false
+  for (const u of lista) {
+    if (u.rol === "administrador") {
+      u.rol = "admin"
+      modificado = true
+    }
+  }
+  if (modificado) guardar(KEYS.users, lista)
+}
+
+const users = () => {
+  migrarRolAdministradorADmin()
+  return leer(KEYS.users, [])
+}
+const sesion = () => {
+  const s = leer(KEYS.session, null)
+  if (s && s.rol === "administrador") {
+    s.rol = "admin"
+    guardar(KEYS.session, s)
+  }
+  return s
+}
 const codigos = {}
 
 async function asegurarAdmin(){
