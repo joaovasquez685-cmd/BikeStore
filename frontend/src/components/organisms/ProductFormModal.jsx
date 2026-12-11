@@ -27,15 +27,23 @@ export default function ProductFormModal({ producto, onClose, onSave }){
 
   const guardar = async e => {
     e.preventDefault()
-    const stock = parseInt(f.stock, 10) || 0
+    // Validar precio antes de construir datos
+    const precioNum = Number(f.precio)
+    if (!Number.isInteger(precioNum) || precioNum < 0 || precioNum > 10000000 || f.precio.trim() === "") return avisar("⚠️ El precio debe estar entre 0 y 10.000.000 COP.")
+    // Validar stock antes de construir datos
+    const stockNum = Number(f.stock)
+    if (!Number.isInteger(stockNum) || stockNum < 0 || f.stock.trim() === "") return avisar("⚠️ El stock debe ser un número entero mayor o igual a 0.")
+    // Definir variables usadas en la construcción de datos y redistribución
     const c1n = f.c1n.trim() || "Negro", c1h = (f.c1h.trim() || "#1A1A2E").toLowerCase(), c2n = f.c2n.trim(), c2h = (f.c2h.trim() || "#6C757D").toLowerCase()
+    const stock = stockNum
+    // Construir datos con valores ya validados
     const datos = {
-      nombre: f.nombre.trim(), categoria: f.categoria, marca: f.marca.trim(), precio: parseInt(f.precio, 10) || 0, stock,
+      nombre: f.nombre.trim(), categoria: f.categoria, marca: f.marca.trim(), precio: precioNum, stock: stockNum,
       imagen: f.imagen.trim() || "placeholder.svg",
       descripcion: f.descripcion.trim() || "Producto registrado por el administrador.", badge: f.badge,
       tallas: f.tallas.split(",").map(s => s.trim()).filter(Boolean),
       colores: c2n ? [c1h, c2h] : [c1h], nombresColores: c2n ? [c1n, c2n] : [c1n],
-      stockPorColor: c2n ? [Math.ceil(stock / 2), Math.floor(stock / 2)] : [stock],
+      stockPorColor: c2n ? [Math.ceil(stockNum / 2), Math.floor(stockNum / 2)] : [stockNum],
       specs: {
         cuadro: f.cuadro.trim() || "Aluminio 6061", suspension: f.suspension.trim() || "Rígida", velocidades: f.velocidades.trim() || "1x7 (7 velocidades)",
         frenos: f.frenos, rueda: f.rueda.trim() || '29"', peso: f.peso.trim() || "13 kg",
@@ -61,8 +69,8 @@ export default function ProductFormModal({ producto, onClose, onSave }){
           <FormGroup label="Nombre *" id="pf-nombre" required value={f.nombre} onChange={set("nombre")} />
           <FormGroup label="Marca *" id="pf-marca" required value={f.marca} onChange={set("marca")} />
           <FormGroup label="Categoría *" id="pf-categoria"><Select id="pf-categoria" required value={f.categoria} onChange={set("categoria")} options={Object.entries(CAT_NOMBRES).map(([value, label]) => ({ value, label }))} /></FormGroup>
-          <FormGroup label="Precio (COP) *" id="pf-precio" type="number" min="0" required value={f.precio} onChange={set("precio")} />
-          <FormGroup label="Stock total *" id="pf-stock" type="number" min="0" required value={f.stock} onChange={set("stock")} />
+          <FormGroup label="Precio (COP) *" id="pf-precio" type="number" min="0" max="10000000" step="1" required value={f.precio} onChange={set("precio")} />
+          <FormGroup label="Stock total *" id="pf-stock" type="number" min="0" max="100000" step="1" required value={f.stock} onChange={set("stock")} />
           <FormGroup label="Badge" id="pf-badge"><Select id="pf-badge" value={f.badge} onChange={set("badge")} options={BADGES.map(b => ({ value: b, label: b || "(ninguno)" }))} /></FormGroup>
           <FormGroup style={full} label="URL o ruta de imagen" id="pf-imagen" placeholder="https://..." value={f.imagen} onChange={set("imagen")} />
           <FormGroup style={full} label="Descripción" id="pf-desc" value={f.descripcion} onChange={set("descripcion")} />
