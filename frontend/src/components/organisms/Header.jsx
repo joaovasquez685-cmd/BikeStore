@@ -23,19 +23,38 @@ function SesionNav({ isMobile = false, onClose }){
     logout()
   }
   if (!user) return (
-    <Container className={isMobile ? "mobile-menu__session" : ""}>
+    <Container className={isMobile ? "mobile-menu__session mobile-menu__session--vertical" : ""}>
       <Link to="/login" className={isMobile ? "mobile-menu__session__span" : "nav__link"} onClick={handleLoginClick}>Ingresar</Link>
     </Container>
   )
   return (
-    <Container className={isMobile ? "mobile-menu__session" : "session-desktop"}>
-      <span className="session-info">
-        👤 {user.nombre.split(" ")[0]}
-        {isAdmin && <span className="admin-pill">ADMIN</span>}
-      </span>
-      <span className="session-separator">|</span>
-      {isAdmin && <Link to="/admin" className={isMobile ? "mobile-menu__session__link" : "panel-link"} onClick={handleLoginClick}>Panel</Link>}
-      <button type="button" className={isMobile ? "mobile-menu__session__logout" : "logout-btn"} onClick={handleLogout}>Salir</button>
+    <Container className={isMobile ? "mobile-menu__session mobile-menu__session--vertical" : "session-desktop"}>
+      {/* En móvil: estructura vertical con usuario arriba y acciones abajo */}
+      {isMobile ? (
+        <>
+          <div className="mobile-menu__session__user">
+            <span className="session-info">
+              👤 {user.nombre.split(" ")[0]}
+              {isAdmin && <span className="admin-pill">ADMIN</span>}
+            </span>
+          </div>
+          <div className="mobile-menu__session__actions">
+            {isAdmin && <Link to="/admin" className="mobile-menu__session__link" onClick={handleLoginClick}>Panel</Link>}
+            <button type="button" className="mobile-menu__session__logout" onClick={handleLogout}>Salir</button>
+          </div>
+        </>
+      ) : (
+        // En escritorio: estructura horizontal (no cambiar)
+        <>
+          <span className="session-info">
+            👤 {user.nombre.split(" ")[0]}
+            {isAdmin && <span className="admin-pill">ADMIN</span>}
+          </span>
+          <span className="session-separator">|</span>
+          {isAdmin && <Link to="/admin" className="panel-link" onClick={handleLoginClick}>Panel</Link>}
+          <button type="button" className="logout-btn" onClick={handleLogout}>Salir</button>
+        </>
+      )}
     </Container>
   )
 }
