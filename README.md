@@ -68,6 +68,62 @@ npm install
 npm run dev
 ```
 
+## 🔐 Credenciales de desarrollo / Admin
+
+El backend crea las cuentas de desarrollo automáticamente al arrancar, vía el
+auto-seed de `backend/helpers/seed.js` (`checkAndCreateAdmin()`, llamado desde
+`backend/app.js`). Es **idempotente**: si los usuarios ya existen, no hace nada.
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@bikestore.com` | `admin123` |
+| Cliente | `cliente@bikestore.com` | `cliente123` |
+
+> Estas cuentas se crean solas al correr el backend (`npm run dev` o Docker).
+> No es necesario crearlas a mano.
+
+### Cómo crear otro admin
+
+Hay dos vías para añadir **otro** administrador:
+
+1. **Endpoint de API** — `POST /api/auth/register-admin`, enviando el header
+   `x-secret-key` igual a la variable `JWT_SECRET` del backend:
+
+   ```bash
+   curl -X POST http://localhost:3000/api/auth/register-admin \
+     -H "x-secret-key: <tu JWT_SECRET>" \
+     -H "Content-Type: application/json" \
+     -d '{"nombre":"Nuevo Admin","correo":"admin2@bikestore.com","clave":"otro123"}'
+   ```
+
+   - Body: `{ nombre, correo, clave }`.
+   - Si `x-secret-key` no coincide con `JWT_SECRET` → `403`.
+   - `JWT_SECRET` se define en `.env` (ver `.env.example`); **no se expone aquí**.
+
+2. **SQL** — ejecutar el script [`sql/seed-admin.sql`](sql/seed-admin.sql),
+   que hace un `INSERT` en `USUARIOS` con el hash bcrypt de `admin123` y rol
+   `'admin'`. Ajusta el correo al email deseado antes de ejecutarlo.
+
+> El rol `'admin'` otorga acceso completo al panel. El middleware de
+> autorización normaliza el alias `'administrador'` a `'admin'`, de modo que
+> los endpoints protegidos por rol funcionan con el valor `'admin'` del JWT.
+
+### ⚠️ Advertencia
+
+Son credenciales **solo para desarrollo**. Para producción:
+
+- No uses el auto-seed (o crea los administradores con credenciales propias).
+- Cambia `admin123` / `cliente123` y define un `JWT_SECRET` fuerte en `.env`.
+
+### Distinción: admin de desarrollo vs. admin demo del frontend
+
+- **Admin real (backend)**: `admin@bikestore.com` — vive en la base de datos
+  MySQL y se crea con el auto-seed. Es el que usa el panel completo contra la API.
+- **Admin demo (frontend local)**: `admin@veloce.com` — existe **solo** en el
+  modo local del frontend (persistencia por `localStorage`, sin backend). No es
+  la misma cuenta. Ver [`frontend/README.md`](frontend/README.md) para el
+  modo demo.
+
 ## 🌐 Puertos
 
 | Servicio | URL |
