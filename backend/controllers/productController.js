@@ -1,5 +1,33 @@
 const pool = require('../config/db');
 
+const NOMBRE_MAX = 255;
+const IMAGEN_MAX = 255;
+
+const validarNombre = (nombre) => {
+  if (typeof nombre !== 'string') {
+    return 'El nombre debe ser un texto de 1 a 255 caracteres';
+  }
+  const nombreLimpio = nombre.trim();
+  if (nombreLimpio.length < 1 || nombreLimpio.length > NOMBRE_MAX) {
+    return 'El nombre debe ser un texto de 1 a 255 caracteres';
+  }
+  return null;
+};
+
+const validarImagen = (imagen) => {
+  if (imagen === undefined || imagen === null) {
+    return { value: null };
+  }
+  if (typeof imagen !== 'string') {
+    return { error: 'La imagen debe ser una URL o un identificador de texto' };
+  }
+  const imagenLimpiada = imagen.trim();
+  if (imagenLimpiada.length > IMAGEN_MAX) {
+    return { error: `La imagen no debe exceder ${IMAGEN_MAX} caracteres` };
+  }
+  return { value: imagenLimpiada === '' ? null : imagenLimpiada };
+};
+
 exports.listarProductos = async (req, res) => {
   try {
     const { categoria, tipo, busqueda, orden = 'asc', page = 1, limit = 10 } = req.query;
@@ -140,6 +168,24 @@ exports.crearProducto = async (req, res) => {
       });
     }
 
+    const nombreError = validarNombre(nombre);
+    if (nombreError) {
+      return res.status(400).json({
+        success: false,
+        message: nombreError
+      });
+    }
+    const nombreLimpio = nombre.trim();
+
+    const imagenValidada = validarImagen(imagen);
+    if (imagenValidada.error) {
+      return res.status(400).json({
+        success: false,
+        message: imagenValidada.error
+      });
+    }
+    const imagenFinal = imagenValidada.value;
+
     if (!['bicicleta', 'accesorio', 'repuesto'].includes(tipo)) {
       return res.status(400).json({
         success: false,
@@ -147,10 +193,24 @@ exports.crearProducto = async (req, res) => {
       });
     }
 
-    if (precio < 0 || descuento_pct < 0 || descuento_pct > 100 || stock < 0) {
+    if (!Number.isFinite(precio) || precio < 0) {
       return res.status(400).json({
         success: false,
-        message: 'Valores inválidos: precio >= 0, descuento 0-100, stock >= 0'
+        message: 'El precio debe ser un número válido >= 0'
+      });
+    }
+
+    if (!Number.isFinite(descuento_pct) || descuento_pct < 0 || descuento_pct > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'El descuento debe ser un número entre 0 y 100'
+      });
+    }
+
+    if (!Number.isFinite(stock) || stock < 0 || !Number.isInteger(stock)) {
+      return res.status(400).json({
+        success: false,
+        message: 'El stock debe ser un número entero >= 0'
       });
     }
 
@@ -168,7 +228,7 @@ exports.crearProducto = async (req, res) => {
 
     const [result] = await pool.execute(
       `INSERT INTO PRODUCTOS (id_categoria, nombre, tipo, precio, descuento_pct, stock, imagen) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [id_categoria, nombre, tipo, precio, descuento_pct, stock, imagen || null]
+      [id_categoria, nombreLimpio, tipo, precio, descuento_pct, stock, imagenFinal]
     );
 
     const [nuevoProducto] = await pool.execute(
@@ -239,8 +299,15 @@ exports.actualizarProducto = async (req, res) => {
     }
 
     if (nombre !== undefined) {
+      const nombreError = validarNombre(nombre);
+      if (nombreError) {
+        return res.status(400).json({
+          success: false,
+          message: nombreError
+        });
+      }
       updates.push('nombre = ?');
-      params.push(nombre);
+      params.push(nombre.trim());
     }
 
     if (tipo !== undefined) {
@@ -255,10 +322,10 @@ exports.actualizarProducto = async (req, res) => {
     }
 
     if (precio !== undefined) {
-      if (precio < 0) {
+      if (!Number.isFinite(precio) || precio < 0) {
         return res.status(400).json({
           success: false,
-          message: 'El precio debe ser >= 0'
+          message: 'El precio debe ser un número válido >= 0'
         });
       }
       updates.push('precio = ?');
@@ -266,10 +333,10 @@ exports.actualizarProducto = async (req, res) => {
     }
 
     if (descuento_pct !== undefined) {
-      if (descuento_pct < 0 || descuento_pct > 100) {
+      if (!Number.isFinite(descuento_pct) || descuento_pct < 0 || descuento_pct > 100) {
         return res.status(400).json({
           success: false,
-          message: 'El descuento debe estar entre 0 y 100'
+          message: 'El descuento debe ser un número entre 0 y 100'
         });
       }
       updates.push('descuento_pct = ?');
@@ -277,10 +344,10 @@ exports.actualizarProducto = async (req, res) => {
     }
 
     if (stock !== undefined) {
-      if (stock < 0) {
+      if (!Number.isFinite(stock) || stock < 0 || !Number.isInteger(stock)) {
         return res.status(400).json({
           success: false,
-          message: 'El stock debe ser >= 0'
+          message: 'El stock debe ser un número entero >= 0'
         });
       }
       updates.push('stock = ?');
@@ -288,8 +355,15 @@ exports.actualizarProducto = async (req, res) => {
     }
 
     if (imagen !== undefined) {
+      const imagenValidada = validarImagen(imagen);
+      if (imagenValidada.error) {
+        return res.status(400).json({
+          success: false,
+          message: imagenValidada.error
+        });
+      }
       updates.push('imagen = ?');
-      params.push(imagen);
+      params.push(imagenValidada.value);
     }
 
     if (activo !== undefined) {
