@@ -28,7 +28,7 @@ export default function ProductFormModal({ producto, onClose, onSave }){
   const guardar = async e => {
     e.preventDefault()
     const stock = parseInt(f.stock, 10) || 0
-    const c1n = f.c1n.trim() || "Negro", c1h = f.c1h.trim() || "#1A1A2E", c2n = f.c2n.trim(), c2h = f.c2h.trim() || "#6C757D"
+    const c1n = f.c1n.trim() || "Negro", c1h = (f.c1h.trim() || "#1A1A2E").toLowerCase(), c2n = f.c2n.trim(), c2h = (f.c2h.trim() || "#6C757D").toLowerCase()
     const datos = {
       nombre: f.nombre.trim(), categoria: f.categoria, marca: f.marca.trim(), precio: parseInt(f.precio, 10) || 0, stock,
       imagen: f.imagen.trim() || "placeholder.svg",
@@ -68,9 +68,21 @@ export default function ProductFormModal({ producto, onClose, onSave }){
           <FormGroup style={full} label="Descripción" id="pf-desc" value={f.descripcion} onChange={set("descripcion")} />
           <FormGroup style={full} label="Tallas (separadas por coma)" id="pf-tallas" value={f.tallas} onChange={set("tallas")} />
           <FormGroup label="Color 1 (nombre)" id="pf-c1n" value={f.c1n} onChange={set("c1n")} />
-          <FormGroup label="Color 1 (hex)" id="pf-c1h" value={f.c1h} onChange={set("c1h")} />
+          <FormGroup label="Color 1 (hex)" id="pf-c1h">
+            <div className="color-picker">
+              <input type="color" id="pf-c1h" value={String(f.c1h || "#1A1A2E").toLowerCase()} onChange={e => setF({ ...f, c1h: e.target.value })} />
+              <span className="color-picker__swatch" style={{ background: f.c1h }} aria-hidden="true" />
+              <span className="color-picker__hex">{String(f.c1h || "").toLowerCase()}</span>
+            </div>
+          </FormGroup>
           <FormGroup label="Color 2 (nombre, opcional)" id="pf-c2n" value={f.c2n} onChange={set("c2n")} />
-          <FormGroup label="Color 2 (hex)" id="pf-c2h" value={f.c2h} onChange={set("c2h")} />
+          <FormGroup label="Color 2 (hex)" id="pf-c2h">
+            <div className="color-picker">
+              <input type="color" id="pf-c2h" value={String(f.c2h || "#6C757D").toLowerCase()} onChange={e => setF({ ...f, c2h: e.target.value })} />
+              <span className="color-picker__swatch" style={{ background: f.c2h }} aria-hidden="true" />
+              <span className="color-picker__hex">{String(f.c2h || "").toLowerCase()}</span>
+            </div>
+          </FormGroup>
           <FormGroup label="Cuadro" id="pf-cuadro" value={f.cuadro} onChange={set("cuadro")} />
           <FormGroup label="Suspensión" id="pf-susp" value={f.suspension} onChange={set("suspension")} />
           <FormGroup label="Velocidades" id="pf-vel" value={f.velocidades} onChange={set("velocidades")} />
