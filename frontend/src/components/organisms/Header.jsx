@@ -28,7 +28,7 @@ function SesionNav({ isMobile = false, onClose }){
     </Container>
   )
   return (
-    <Container className={isMobile ? "mobile-menu__session" : ""}>
+    <Container className={isMobile ? "mobile-menu__session" : "session-desktop"}>
       <span className="session-info">
         👤 {user.nombre.split(" ")[0]}
         {isAdmin && <span className="admin-pill">ADMIN</span>}
