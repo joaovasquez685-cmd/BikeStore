@@ -20,7 +20,7 @@ export function AuthProvider({ children }){
   const logout = useCallback(async () => { await authService.logout(); setUser(null) }, [])
 
   const value = useMemo(() => ({
-    user, ready, isAdmin: user?.rol === "administrador",
+    user, ready, isAdmin: user?.rol === "admin",
     login, register, logout,
     requestRecovery: authService.requestRecovery,
     resetPassword: authService.resetPassword,

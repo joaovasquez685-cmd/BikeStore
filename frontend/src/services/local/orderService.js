@@ -51,7 +51,7 @@ export const orderService = {
 
   async remove(id){
     const s = authService.getSession()
-    if (!s || s.rol !== "administrador") throw new Error("⚠️ Solo el administrador puede eliminar recibos.")
+    if (!s || s.rol !== "admin") throw new Error("⚠️ Solo el administrador puede eliminar recibos.")
     guardar(KEYS.orders, leer(KEYS.orders, []).filter(o => o.id !== id))
   },
 }

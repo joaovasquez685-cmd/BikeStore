@@ -23,7 +23,7 @@ async function asegurarAdmin(){
   const hashDefault = await hashPass(import.meta.env.VITE_DEMO_ADMIN_PASSWORD || "Admin123*")
   const admin = lista.find(u => u.email === "admin@veloce.com")
   if (!admin){
-    lista.push({ id: "u-admin", nombre: "Administrador Veloce", email: "admin@veloce.com", passHash: hashDefault, rol: "administrador", activo: true })
+    lista.push({ id: "u-admin", nombre: "Administrador Veloce", email: "admin@veloce.com", passHash: hashDefault, rol: "admin", activo: true })
     guardar(KEYS.users, lista)
   } else if (admin.passHash === null){
     admin.passHash = hashDefault
@@ -34,7 +34,7 @@ const publico = u => ({ id: u.id, nombre: u.nombre, email: u.email, rol: u.rol }
 
 function exigirAdmin(){
   const s = sesion()
-  if (!s || s.rol !== "administrador") throw new Error("⚠️ Solo el administrador puede realizar esta acción.")
+  if (!s || s.rol !== "admin") throw new Error("⚠️ Solo el administrador puede realizar esta acción.")
 }
 
 export const authService = {
